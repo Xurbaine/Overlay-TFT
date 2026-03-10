@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap');
+
+body {
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  color: #e2e8f0;
+  overflow: hidden;
+  height: 100vh;
+}
+
+#app {
+  background: rgba(6, 8, 15, 0.94);
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Header */
+#header {
+  background: linear-gradient(90deg, #0d1117, #0a0e18);
+  border-bottom: 1px solid #0f172a;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+#htitle { font-family: 'Bebas Neue', cursive; font-size: 17px; letter-spacing: 3px; color: #f8fafc; }
+#hsub { font-size: 8px; color: #334155; letter-spacing: 2px; text-transform: uppercase; }
+#hbtns { display: flex; gap: 5px; -webkit-app-region: no-drag; }
+.hbtn {
+  background: #0f172a; border: 1px solid #1e293b; border-radius: 5px;
+  color: #64748b; font-size: 9px; padding: 3px 7px; cursor: pointer;
+  letter-spacing: 1px; font-family: 'Outfit', sans-serif; transition: all 0.15s;
+}
+.hbtn:hover { background: #1e293b; color: #e2e8f0; }
+
+/* Status */
+#status {
+  padding: 6px 14px; font-size: 9px; color: #475569; letter-spacing: 1px;
+  border-bottom: 1px solid #0a0e18; display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+.dot.waiting { background: #475569; animation: pulse 2s infinite; }
+.dot.active { background: #22c55e; }
+.dot.error { background: #ef4444; }
+
+/* Comp bar */
+#comp-bar {
+  padding: 5px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  background: #1e1040; border-bottom: 1px solid #4f46e5; color: #a78bfa;
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+#comp-bar-reset {
+  margin-left: auto; background: none; border: none; color: #475569;
+  cursor: pointer; font-size: 11px; padding: 0 2px; line-height: 1;
+}
+#comp-bar-reset:hover { color: #ef4444; }
+.comp-row { transition: background 0.15s; }
+.comp-row:hover { background: #111827; }
+.comp-selected { background: #1e1040 !important; border-left: 2px solid #a78bfa; }
+.comp-match-badge {
+  font-size: 8px; font-weight: 800; padding: 2px 6px;
+  border-radius: 4px; letter-spacing: 0.5px;
+}
+
+/* Search */
+#search-box { padding: 7px 12px; border-bottom: 1px solid #0a0e18; display: none; flex-shrink: 0; }
+#search-input {
+  width: 100%; background: #0d1117; border: 1px solid #1e293b;
+  border-radius: 7px; color: #e2e8f0; font-size: 12px; padding: 5px 10px;
+  font-family: 'Outfit', sans-serif; outline: none;
+}
+#search-input:focus { border-color: #4f46e5; }
+#search-input::placeholder { color: #334155; }
+
+/* Cards container */
+#cards {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#cards::-webkit-scrollbar { width: 3px; }
+#cards::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
+/* Augment card */
+.aug-card {
+  background: #0d1117;
+  border: 1px solid #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Card header (cliquable pour toggle comps) */
+.aug-header {
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  user-select: none;
+  transition: background 0.15s;
+}
+.aug-header:hover { background: rgba(255,255,255,0.03); }
+
+.aug-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.aug-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  color: #f8fafc;
+  flex: 1;
+}
+.aug-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tier-pill {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.aug-tier-label {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #334155;
+  text-transform: uppercase;
+}
+.aug-desc {
+  font-size: 10px;
+  color: #475569;
+  line-height: 1.4;
+  font-style: italic;
+}
+.aug-toggle {
+  font-size: 9px;
+  color: #334155;
+  text-align: right;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toggle-arrow { transition: transform 0.2s; display: inline-block; }
+.toggle-arrow.open { transform: rotate(180deg); }
+
+/* Comps dropdown */
+.comps-dropdown {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid #0a0e18;
+  padding: 6px 8px;
+  background: #06080f;
+}
+.comps-dropdown.open {
+  display: flex;
+  animation: slideDown 0.15s ease;
+}
+
+.comp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  border-radius: 5px;
+  transition: background 0.1s;
+}
+.comp-row:hover { background: #0d1117; }
+
+.comp-rank {
+  font-size: 9px;
+  color: #334155;
+  width: 16px;
+  font-family: 'Bebas Neue', cursive;
+  letter-spacing: 1px;
+}
+.comp-name {
+  font-size: 11px;
+  color: #94a3b8;
+  flex: 1;
+  padding: 0 6px;
+}
+.comp-tier-badge {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 1px 7px;
+  border-radius: 3px;
+}
+
+/* Empty / waiting */
+#empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #0f172a;
+  text-align: center;
+  padding: 20px;
+}
+.es-big { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 4px; color: #0d1424; }
+.es-sub { font-size: 9px; color: #0f172a; letter-spacing: 2px; line-height: 1.6; }
+
+/* Hint bar */
+#hint {
+  padding: 6px 14px;
+  font-size: 8px;
+  color: #1e293b;
+  letter-spacing: 1px;
+  text-align: center;
+  border-top: 1px solid #0a0e18;
+  flex-shrink: 0;
+}
+#hint span { color: #2d3f5e; }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideDown { from{opacity:0;max-height:0} to{opacity:1;max-height:500px} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="header">
+    <div>
+      <div id="htitle">TFT COACH</div>
+      <div id="hsub">OVERLAY — SET 16 — OCR AUTO</div>
+    </div>
+    <div id="hbtns">
+      <button class="hbtn" id="btn-manual">✎ MANUEL</button>
+      <button class="hbtn" id="btn-debug" title="Debug API">⚙</button>
+      <button class="hbtn" id="btn-hide">✕</button>
+    </div>
+  </div>
+
+  <div id="status">
+    <div class="dot waiting" id="sdot"></div>
+    <span id="stext">En attente de partie TFT...</span>
+  </div>
+
+  <div id="comp-bar" style="display:none">🎯 <span id="comp-bar-name"></span><button id="comp-bar-reset" title="Effacer la compo">✕</button></div>
+
+  <div id="search-box">
+    <input type="text" id="search-input" placeholder="Tape le nom d'un augment..." autocomplete="off" spellcheck="false">
+  </div>
+
+  <div id="cards">
+    <div id="empty-state">
+      <div class="es-big">TFT COACH</div>
+      <div class="es-sub">
+        LANCE TFT EN FENÊTRÉ<br>
+        SCAN AUTO TOUTES LES 3 SECONDES<br>
+        APPUIE CTRL+SHIFT+S POUR FORCER
+      </div>
+    </div>
+  </div>
+
+  <div id="hint">
+    <span>Ctrl+Shift+T</span> afficher/cacher &nbsp;·&nbsp; <span>Ctrl+Shift+M</span> mode manuel
+  </div>
+
+</div>
+
+<script>
+const { ipcRenderer } = require('electron');
+const { AUGMENTS_DB, matchAugment } = require('./augments.js');
+const AUGMENT_DB = AUGMENTS_DB; // compat
+
+const TIER_ORDER = ["OP","S+","S","A","B","C","D"];
+
+// ── State global ──
+let selectedComp = null;       // compo choisie par l'utilisateur
+let currentAugments = [];      // [null|string, ...] derniers augments affichés
+let allAugsDetected = false;   // true quand les 3 sont reconnus → freeze
+let lastRawKey = null;         // clé du dernier résultat OCR traité — dédup reroll
+const TIER_STYLE = {
+  OP:  { bg:"#ff6b00", text:"#fff" },
+  "S+":{ bg:"#c026d3", text:"#fff" },
+  S:   { bg:"#4f46e5", text:"#fff" },
+  A:   { bg:"#16a34a", text:"#fff" },
+  B:   { bg:"#ca8a04", text:"#fff" },
+  C:   { bg:"#475569", text:"#fff" },
+  D:   { bg:"#dc2626", text:"#fff" },
+};
+const TIER_SILVER = { bg:"#64748b", text:"#fff" };
+const TIER_GOLD   = { bg:"#ca8a04", text:"#fff" };
+const TIER_PRISMATIC = { bg:"#c026d3", text:"#fff" };
+
+function ts(tier) { return TIER_STYLE[tier] || TIER_STYLE.C; }
+function augTierStyle(t) {
+  if (t === 'silver') return TIER_SILVER;
+  if (t === 'gold') return TIER_GOLD;
+  if (t === 'prismatic') return TIER_PRISMATIC;
+  return TIER_SILVER;
+}
+
+// Normalise un nom d'augment venant de l'API Riot
+// L'API retourne des clés style "TFT_Augment_Slammin" ou "Slammin'"
+function normalizeAugmentName(rawName) {
+  if (!rawName) return null;
+  
+  // Enlever préfixes Riot
+  let name = rawName
+    .replace(/^TFT\d*_Augment_/i, '')
+    .replace(/^TFT_/i, '')
+    .replace(/_/g, ' ')
+    .trim();
+
+  // Cherche dans la DB (exact d'abord)
+  if (AUGMENT_DB[name]) return name;
+
+  // Cherche insensible à la casse
+  const lower = name.toLowerCase();
+  for (const key of Object.keys(AUGMENT_DB)) {
+    if (key.toLowerCase() === lower) return key;
+  }
+
+  // Fuzzy: tous les mots présents
+  const words = lower.split(/\s+/).filter(w => w.length > 2);
+  let best = null, bestScore = 0;
+  for (const key of Object.keys(AUGMENT_DB)) {
+    const kl = key.toLowerCase();
+    const matches = words.filter(w => kl.includes(w)).length;
+    const score = words.length > 0 ? matches / words.length : 0;
+    if (score > bestScore && score >= 0.6) {
+      bestScore = score;
+      best = key;
+    }
+  }
+
+  return best;
+}
+
+// Rend une card augment avec dropdown comps
+function renderCard(augName, rawApiName = null) {
+  const data = AUGMENT_DB[augName];
+  if (!data) return null;
+
+  const s = ts(data.globalTier);
+  const at = augTierStyle(data.tier);
+  const topComps = [...data.comps]
+    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
+
+  const card = document.createElement('div');
+  card.className = 'aug-card';
+
+  // ── Header cliquable ──
+  const header = document.createElement('div');
+  header.className = 'aug-header';
+
+  // Ligne 1: nom + tier global
+  const row1 = document.createElement('div');
+  row1.className = 'aug-row1';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'aug-name';
+  nameEl.textContent = augName;
+
+  const badges = document.createElement('div');
+  badges.className = 'aug-badges';
+
+  // Tier augment (silver/gold/prismatic)
+  if (data.tier) {
+    const atierEl = document.createElement('span');
+    atierEl.className = 'aug-tier-label';
+    atierEl.textContent = data.tier.toUpperCase();
+    badges.appendChild(atierEl);
+  }
+
+  // Tier TFT Flow (OP/S+/S/A/B/C)
+  const pill = document.createElement('span');
+  pill.className = 'tier-pill';
+  pill.textContent = (!data.comps || data.comps.length === 0) ? "X" : data.globalTier;
+  pill.style.background = s.bg;
+  pill.style.color = s.text;
+  badges.appendChild(pill);
+
+  // Badge "✓ Compo" si l'augment est compatible avec la compo choisie
+  if (selectedComp) {
+    const compMatch = data.comps.find(c => c.name === selectedComp);
+    if (compMatch) {
+      const compBadge = document.createElement('span');
+      compBadge.className = 'comp-match-badge';
+      const mcs = ts(compMatch.tier);
+      compBadge.textContent = `✓ ${compMatch.tier}`;
+      compBadge.style.background = mcs.bg;
+      compBadge.style.color = '#fff';
+      compBadge.title = `Compatible avec ${selectedComp} (tier ${compMatch.tier})`;
+      badges.appendChild(compBadge);
+    }
+  }
+
+  row1.appendChild(nameEl);
+  row1.appendChild(badges);
+  header.appendChild(row1);
+
+  // Description
+  if (data.desc) {
+    const desc = document.createElement('div');
+    desc.className = 'aug-desc';
+    desc.textContent = data.desc;
+    header.appendChild(desc);
+  }
+
+  // Toggle hint
+  const toggle = document.createElement('div');
+  toggle.className = 'aug-toggle';
+  const compsLabel = document.createElement('span');
+  compsLabel.textContent = `${topComps.length} compo${topComps.length > 1 ? 's' : ''} compatibles`;
+  compsLabel.style.color = '#334155';
+  compsLabel.style.fontSize = '9px';
+  const arrow = document.createElement('span');
+  arrow.className = 'toggle-arrow';
+  arrow.textContent = '▼';
+  arrow.style.fontSize = '8px';
+  arrow.style.color = '#334155';
+  toggle.appendChild(compsLabel);
+  toggle.appendChild(arrow);
+  header.appendChild(toggle);
+
+  card.appendChild(header);
+
+  // ── Dropdown comps ──
+  const dropdown = document.createElement('div');
+  dropdown.className = 'comps-dropdown';
+
+  topComps.forEach((comp, idx) => {
+    const cs = ts(comp.tier);
+    const row = document.createElement('div');
+    row.className = 'comp-row' + (selectedComp === comp.name ? ' comp-selected' : '');
+    row.title = 'Cliquer pour choisir cette compo';
+    row.style.cursor = 'pointer';
+
+    const rank = document.createElement('span');
+    rank.className = 'comp-rank';
+    rank.textContent = `${idx + 1}.`;
+
+    const cname = document.createElement('span');
+    cname.className = 'comp-name';
+    cname.textContent = comp.name;
+
+    const ctier = document.createElement('span');
+    ctier.className = 'comp-tier-badge';
+    ctier.textContent = comp.tier;
+    ctier.style.background = cs.bg + '25';
+    ctier.style.color = cs.bg;
+    ctier.style.border = `1px solid ${cs.bg}50`;
+
+    row.appendChild(rank);
+    row.appendChild(cname);
+    row.appendChild(ctier);
+
+    // Clic → sélectionner cette compo
+    row.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectedComp = (selectedComp === comp.name) ? null : comp.name;
+      // Re-render pour mettre à jour tous les badges
+      renderAugments(currentAugments);
+    });
+
+    dropdown.appendChild(row);
+  });
+
+  card.appendChild(dropdown);
+
+  // Toggle au clic sur le header
+  let open = false;
+  header.addEventListener('click', () => {
+    open = !open;
+    if (open) {
+      dropdown.classList.add('open');
+      arrow.classList.add('open');
+    } else {
+      dropdown.classList.remove('open');
+      arrow.classList.remove('open');
+    }
+  });
+
+  // Auto-ouvrir si augment fort (OP ou S+)
+  if (data.globalTier === 'OP' || data.globalTier === 'S+') {
+    open = true;
+    dropdown.classList.add('open');
+    arrow.classList.add('open');
+  }
+
+  return card;
+}
+
+function renderGenericCard(rawName) {
+  const card = document.createElement('div');
+  card.className = 'aug-card';
+
+  const header = document.createElement('div');
+  header.className = 'aug-header';
+
+  const row1 = document.createElement('div');
+  row1.className = 'aug-row1';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'aug-name';
+  nameEl.textContent = rawName;
+
+  const badges = document.createElement('div');
+  badges.className = 'aug-badges';
+
+  const xTag = document.createElement('span');
+  xTag.className = 'aug-tier-label';
+  xTag.style.background = '#4a4a5a';
+  xTag.style.color = '#aaa';
+  xTag.textContent = '✕';
+  badges.appendChild(xTag);
+
+  const pill = document.createElement('span');
+  pill.className = 'tier-pill';
+  pill.style.background = '#333';
+  pill.style.color = '#888';
+  pill.textContent = '—';
+  badges.appendChild(pill);
+
+  row1.appendChild(nameEl);
+  row1.appendChild(badges);
+  header.appendChild(row1);
+
+  const row2 = document.createElement('div');
+  row2.className = 'aug-row2';
+  row2.style.cssText = 'font-size:11px; color:#888; font-style:italic; padding: 6px 0 2px;';
+  row2.textContent = 'Augment générique — applicable à toutes les compos';
+  header.appendChild(row2);
+
+  card.appendChild(header);
+  return card;
+}
+
+function renderAugments(names, raws = []) {
+  if (names && names.length) currentAugments = names; // sauvegarder pour re-render
+  const container = document.getElementById('cards');
+  container.innerHTML = '';
+  if (!names || !names.length) {
+    container.innerHTML = `<div id="empty-state">
+      <div class="es-big">EN JEU</div>
+      <div class="es-sub">AUCUN AUGMENT DÉTECTÉ<br>EN ATTENTE DE LA SÉLECTION...</div>
+    </div>`;
+    return;
+  }
+  names.forEach((name, i) => {
+    if (name && typeof name === 'object' && name.generic) {
+      // Augment générique (pas dans la DB TFT Flow)
+      const card = renderGenericCard(name.rawName);
+      if (card) container.appendChild(card);
+    } else {
+      const card = renderCard(name, raws[i]);
+      if (card) container.appendChild(card);
+    }
+  });
+}
+
+function setStatus(text, state = 'active') {
+  document.getElementById('stext').textContent = text;
+  const dot = document.getElementById('sdot');
+  dot.className = 'dot ' + state;
+  updateCompBar();
+}
+
+function updateCompBar() {
+  const compBar = document.getElementById('comp-bar');
+  const compBarName = document.getElementById('comp-bar-name');
+  if (!compBar) return;
+  if (selectedComp) {
+    compBarName.textContent = selectedComp;
+    compBar.style.display = 'flex';
+  } else {
+    compBar.style.display = 'none';
+  }
+}
+
+// ── Mode manuel ──
+let manualMode = false;
+document.getElementById('btn-manual').addEventListener('click', () => {
+  manualMode = !manualMode;
+  document.getElementById('search-box').style.display = manualMode ? 'block' : 'none';
+  if (manualMode) {
+    setTimeout(() => document.getElementById('search-input').focus(), 50);
+    setStatus('Mode manuel — tape un nom d\'augment', 'active');
+  }
+});
+
+document.getElementById('search-input').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  if (q.length < 2) { renderAugments([]); return; }
+  const matches = Object.keys(AUGMENT_DB)
+    .filter(n => n.toLowerCase().includes(q))
+    .slice(0, 5);
+  renderAugments(matches);
+});
+
+document.getElementById('btn-hide').addEventListener('click', () => {
+  ipcRenderer.send('hide-overlay');
+});
+
+document.getElementById('comp-bar-reset').addEventListener('click', () => {
+  selectedComp = null;
+  updateCompBar();
+  renderAugments(currentAugments);
+});
+
+// ── Debug: afficher les données brutes de l'API ──
+document.getElementById('btn-debug').addEventListener('click', () => {
+  ipcRenderer.send('manual-scan');
+  setStatus('Requête API envoyée...', 'active');
+});
+
+// ── IPC depuis main ──
+ipcRenderer.on('game-active', () => {
+  if (!manualMode) setStatus('Partie en cours — en attente des augments', 'active');
+  document.getElementById('sdot').className = 'dot active';
+});
+
+ipcRenderer.on('game-inactive', () => {
+  allAugsDetected = false;
+  lastRawKey = null;  // reroll: forcer le prochain scan à être traité même si même contenu OCR
+  // NE PAS vider currentAugments — garder les derniers affichés
+  // jusqu'à ce que de nouveaux soient confirmés
+  if (!manualMode) {
+    if (selectedComp) {
+      setStatus(`En attente... compo: ${selectedComp}`, 'active');
+    } else {
+      setStatus('En attente de sélection...', 'waiting');
+    }
+  }
+});
+
+ipcRenderer.on('augments-update', (event, augments, rawData) => {
+  if (manualMode) return;
+
+  console.log('Augments reçus:', augments);
+  console.log('Raw data keys:', rawData ? Object.keys(rawData) : 'null');
+
+  if (!augments || augments.length === 0) {
+    // Pas encore d'augments dans cette partie
+    return;
+  }
+
+  // Normaliser les noms
+  const raws = augments.map(a => typeof a === 'string' ? a : a.displayName || a.name || JSON.stringify(a));
+  const names = raws.map(r => normalizeAugmentName(r)).filter(Boolean);
+
+  if (names.length > 0) {
+    setStatus(`${names.length} augment${names.length > 1 ? 's' : ''} détecté${names.length > 1 ? 's' : ''}`, 'active');
+    renderAugments(names, raws);
+  }
+});
+
+ipcRenderer.on('set-mode', (event, mode) => {
+  if (mode === 'manual' && !manualMode) {
+    document.getElementById('btn-manual').click();
+  }
+});
+
+// Click-through
+document.addEventListener('mouseenter', () => ipcRenderer.send('click-through-off'));
+document.addEventListener('mouseleave', () => ipcRenderer.send('click-through-on'));
+
+ipcRenderer.on('ocr-ready', () => {
+  setStatus('Prêt — Scan auto actif', 'active');
+});
+
+ipcRenderer.on('ocr-error', (event, msg) => {
+  setStatus('Erreur OCR: ' + msg, 'error');
+});
+
+ipcRenderer.on('scan-result', (event, rawOcrResults) => {
+  // Ne pas traiter si on a déjà 3/3 ET que les noms bruts n'ont pas changé
+  // Cela évite les re-renders constants à chaque poll
+  const incomingKey = JSON.stringify(rawOcrResults);
+  if (allAugsDetected && incomingKey === lastRawKey) return;
+  lastRawKey = incomingKey;
+
+  console.log('[Overlay] OCR brut:', rawOcrResults);
+  const matchedNames = rawOcrResults.map(raw => {
+    if (!raw || raw.length < 2) return null;
+    const matched = matchAugment(raw);
+    if (matched) return matched;
+    const cleanRaw = raw.replace(/[^A-Za-z'\-!+ ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (cleanRaw.length >= 3) return { generic: true, rawName: cleanRaw };
+    return null;
+  });
+  console.log('[Overlay] Fuzzy match:', matchedNames);
+
+  const validCount = matchedNames.filter(n => n !== null).length;
+
+  if (validCount > 0) {
+    // Nouveau scan valide : remplacer les augments précédents
+    currentAugments = matchedNames;
+    renderAugments(currentAugments, rawOcrResults);
+    if (validCount === 3) {
+      allAugsDetected = true;
+      setStatus('3/3 augments détectés ✓', 'active');
+    } else {
+      setStatus(`${validCount}/3 augments détectés...`, 'active');
+    }
+  } else {
+    setStatus('Scan en cours...', 'active');
+  }
+});
+
+ipcRenderer.on('scan-start', () => {
+  allAugsDetected = false;  // reset freeze pour scan forcé
+  lastRawKey = null;
+  currentAugments = [];
+  setStatus('Scan forcé...', 'active');
+});
+
+</script>
+</body>
+</html>

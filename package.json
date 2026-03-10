@@ -1,0 +1,15 @@
+{
+  "name": "tft-overlay-v3",
+  "version": "3.1.0",
+  "description": "TFT Flow Overlay - OCR automatique calibr\u00e9",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^28.0.0",
+    "tesseract.js": "^5.0.0",
+    "screenshot-desktop": "^1.12.7",
+    "pngjs": "^7.0.0"
+  }
+}
