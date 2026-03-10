@@ -1,45 +1,21 @@
-# 🎮 TFT Flow Overlay v3 — Guide d'installation
-
-## Ce qui change par rapport à v1
-- **Pas d'OCR** → fini les lectures ratées
-- **Détection automatique** via l'API officielle de Riot (locale, sur ton PC)
-- L'overlay s'active **tout seul** quand tu arrives à la sélection d'augments
-- Chaque augment a un **menu déroulant** avec toutes les compos et leur tier
-
----
-
-## Comment ça marche
-Riot expose une API locale sur ton PC pendant les parties : `https://127.0.0.1:2999`
-L'overlay la consulte toutes les 2 secondes. Quand des augments sont détectés, l'overlay apparaît automatiquement.
-**Aucune clé API requise**, tout est local.
-
----
-
 ## Étape 1 — Installer Node.js (si pas déjà fait)
 1. Va sur https://nodejs.org
 2. Télécharge la version **LTS** et installe-la
-3. Redémarre ton PC
-
 ---
 
 ## Étape 2 — Installer les dépendances
-
-1. Ouvre le dossier `tft-overlay-v3` dans l'Explorateur Windows
+1. Créer un dossier " TFT-Overlay" et y glisser le contenu 
+1. Ouvre le dossier "TFT-Overlay" dans l'Explorateur Windows
 2. Dans la barre d'adresse, clique et tape `cmd` → Entrée
 3. Dans la fenêtre noire :
-```
+
 npm install
-```
-Attends 1-2 minutes.
-
 ---
-
 ## Étape 3 — Lancer
 
 Dans la même fenêtre noire :
-```
+
 npm start
-```
 
 Une icône apparaît dans le system tray (barre des tâches en bas à droite).
 
@@ -57,7 +33,7 @@ Une icône apparaît dans le system tray (barre des tâches en bas à droite).
 ### Si l'overlay n'apparaît pas
 - Vérifie que TFT tourne bien
 - Appuie sur **Ctrl+Shift+T** pour afficher manuellement
-- Clique sur ⚙ pour tester la connexion à l'API
+- Vérifie que tu es bien en sans bordures fenêtré
 
 ### Mode manuel (secours)
 - **Ctrl+Shift+M** ou bouton ✎ MANUEL
@@ -82,19 +58,14 @@ Dans TFT → **Échap → Paramètres → Vidéo → Mode d'affichage : Sans bor
 
 ---
 
-## Problèmes fréquents
+## Problèmes possibles
 
-**"L'overlay ne détecte pas les augments"**
-- L'OCR automatique calibré n'expose pas toujours les augments au moment de la sélection
+**L'overlay ne détecte pas les augments ou déforme le nom**
 - Dans ce cas, utilise le **mode manuel** (Ctrl+Shift+M)
-- La structure exacte de l'API peut varier selon les patches de TFT
-
-**"npm n'est pas reconnu"**
-→ Redémarre le PC après avoir installé Node.js
 
 **"L'overlay bloque mes clics"**
-→ Déplace la souris hors de l'overlay
-→ Le jeu reçoit tous les clics quand la souris n'est pas sur l'overlay
+- Déplace la souris hors de l'overlay
+- Le jeu reçoit tous les clics quand la souris n'est pas sur l'overlay
 
 ---
 
