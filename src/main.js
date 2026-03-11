@@ -56,6 +56,10 @@ function startScanWorker() {
         overlayWindow?.webContents.send('scan-result', msg.data);
         break;
 
+      case 'game-state':
+        overlayWindow?.webContents.send('game-state', msg.state, msg.advice);
+        break;
+
       case 'error':
         console.error('[TFT] Erreur scanner:', msg.msg);
         overlayWindow?.webContents.send('ocr-error', msg.msg);

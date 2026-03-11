@@ -27,6 +27,39 @@ body {
 }
 
 /* Header */
+#game-state-bar {
+  background: rgba(10,14,24,0.95);
+  border-bottom: 1px solid #1e3a5f;
+  padding: 5px 14px;
+  display: none;
+  gap: 12px;
+  align-items: center;
+}
+.gs-item {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: bold;
+  color: #c9aa71;
+  letter-spacing: 0.5px;
+}
+#coach-advice-box {
+  background: rgba(8,20,40,0.97);
+  border-bottom: 1px solid #1e3a5f;
+  padding: 6px 14px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+.advice-item {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border-left: 3px solid;
+}
+.advice-high { color: #ff6b6b; border-color: #ff4444; background: rgba(255,68,68,0.1); }
+.advice-medium { color: #ffd166; border-color: #ffaa00; background: rgba(255,170,0,0.1); }
+.advice-low { color: #88d8b0; border-color: #44aa77; background: rgba(68,170,119,0.1); }
 #header {
   background: linear-gradient(90deg, #0d1117, #0a0e18);
   border-bottom: 1px solid #0f172a;
@@ -249,6 +282,13 @@ body {
 </head>
 <body>
 <div id="app">
+
+  <div id="game-state-bar">
+    <span id="gs-round" class="gs-item">—</span>
+    <span id="gs-level" class="gs-item">Lv—</span>
+    <span id="gs-gold" class="gs-item">—g</span>
+  </div>
+  <div id="coach-advice-box"></div>
 
   <div id="header">
     <div>
@@ -733,10 +773,32 @@ ipcRenderer.on('scan-result', (event, rawOcrResults) => {
 });
 
 ipcRenderer.on('scan-start', () => {
-  allAugsDetected = false;  // reset freeze pour scan forcé
+  allAugsDetected = false;
   lastRawKey = null;
   currentAugments = [];
   setStatus('Scan forcé...', 'active');
+});
+
+ipcRenderer.on('game-state', (event, state, advice) => {
+  // Barre stats
+  const bar = document.getElementById('game-state-bar');
+  if (state.round || state.level || state.gold !== null) {
+    bar.style.display = 'flex';
+    if (state.round) document.getElementById('gs-round').textContent = state.round;
+    if (state.level) document.getElementById('gs-level').textContent = 'Lv' + state.level;
+    if (state.gold !== null) document.getElementById('gs-gold').textContent = state.gold + 'g';
+  }
+
+  // Conseils
+  const box = document.getElementById('coach-advice-box');
+  if (advice && advice.length > 0) {
+    box.style.display = 'flex';
+    box.innerHTML = advice.map(a =>
+      `<div class="advice-item advice-${a.priority}">${a.msg}</div>`
+    ).join('');
+  } else {
+    box.style.display = 'none';
+  }
 });
 
 </script>
